@@ -225,6 +225,16 @@ function briHtml(bi) {
   if (R.st === "none") return '<p class="muted">' + esc(name) + "의 원독자 BRI 문서가 아직 없습니다.</p>";
   return '<p class="warn">' + esc(R.err || "원독자 BRI를 찾지 못했습니다.") + "</p>";
 }
+/* TBS 강의 필기 서가(권별 화면). 그 책의 강의 필기 모음으로 가는 단추 하나와, 66권 가운데 어느 책이 끝났는지 보이는 접이식 목록 */
+const lectOf = name => D.LECT.find(x => x.books.indexOf(name) >= 0) || null;
+function lectHtml(bi) {
+  const name = book(bi).name, L = lectOf(name), done = D.BOOKS.filter(x => lectOf(x[0])).length;
+  const item = x => { const l = lectOf(x[0]); return l ? '<a class="got" href="' + esc(safeUrl(l.url)) + '" target="_blank" rel="noopener">' + esc(x[0]) + "</a>" : '<span class="soon">' + esc(x[0]) + "</span>"; };
+  const part = (t, a, z) => '<p class="vh">' + t + '</p><p class="shelfbooks">' + D.BOOKS.slice(a, z).map(item).join("") + "</p>";
+  return '<div id="lectPart">' + (L ? '<p class="bri"><a class="b lectgo" href="' + esc(safeUrl(L.url)) + '" target="_blank" rel="noopener">' + esc(name) + " TBS 강의 필기 모음 열기</a></p>" +
+    '<p class="muted">예화 ' + L.ill + "편 · 슬라이드 " + L.slides + "장" + (L.books.length > 1 ? " · " + L.books.length + "권 한 묶음" : "") + "</p>" : "") +
+    '<details class="pts shelf"><summary>TBS 강의 필기 서가 · 66권 가운데 ' + done + "권</summary>" + part("구약", 0, 39) + part("신약", 39, D.BOOKS.length) + '<p class="muted src">진하게 밑줄 친 책이 끝난 책입니다. 누르면 그 책의 강의 필기 모음이 열립니다. 연한 글씨는 준비 중입니다.</p></details></div>';
+}
 function briPaint(bi) { briLoad(bi).then(() => { const el = $("briPart"); if (el && el.dataset.bi === String(bi)) el.innerHTML = briHtml(bi); }); }
 const JSONS = {};
 function getJson(path) {
@@ -593,7 +603,7 @@ function recHtml() {
 
 /* ---------- 화면: 성경 ---------- */
 function bibleView() {
-  return '<section class="sec">' + pickers() + '<div class="row two">' + btn("앞 장", "chStep", -1) + btn("다음 장", "chStep", 1) + '</div><div id="briPart" data-bi="' + U.b + '">' + briHtml(U.b) + '</div></section><div id="chapPart" data-key="' + esc(chapPartKey()) + '">' + bibleChapHtml() + "</div>" +
+  return '<section class="sec">' + pickers() + '<div class="row two">' + btn("앞 장", "chStep", -1) + btn("다음 장", "chStep", 1) + '</div><div id="briPart" data-bi="' + U.b + '">' + briHtml(U.b) + "</div>" + lectHtml(U.b) + '</section><div id="chapPart" data-key="' + esc(chapPartKey()) + '">' + bibleChapHtml() + "</div>" +
     '<div id="matPart">' + bibleMatsHtml() + "</div>";
 }
 function bibleChapHtml() {
