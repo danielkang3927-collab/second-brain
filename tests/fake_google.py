@@ -416,7 +416,9 @@ def chapter_md(title, unit, verses, links=None, heading=None, note=None):
     for sec in ["교회 설교 요지", "외부 설교", "예화", "원고", "내 설교", "연구", "묵상", "독서"]:
         L += ["### " + sec, ""]
         items = links.get(sec) or []
-        if not items:
+        if note and sec == "연구":
+            L += ["**시험용 연구 제목**  ", "시험용 출처", "", "* **시험용.** 연구 칸 강의 정리 한 줄", ""]
+        elif not items:
             L += ["(아직 없음)", ""]
         else:
             for k, (text, url, extra) in enumerate(items):

@@ -374,8 +374,10 @@ function versesHtml(data, pick) {
 function linksHtml(data, secs, keepStep) {
   let h = "";
   for (const sec of secs) {
-    const arr = data.links[sec] || []; if (!arr.length) continue;
-    h += '<h4 class="lh">' + esc(sec) + '</h4><ul class="links">' + arr.map(l => {
+    const arr = data.links[sec] || [], st = ((data.secText || {})[sec] || []).join("\n"); if (!arr.length && !st.trim()) continue;
+    h += '<h4 class="lh">' + esc(sec) + "</h4>" + (st.trim() ? '<article class="reader">' + mdHtml(st, (t, u) => docBtn(t, u)) + "</article>" : "") + (arr.length ? "" : "");
+    if (!arr.length) continue;
+    h += '<ul class="links">' + arr.map(l => {
       const step = keepStep || keepNo(sec), keep = { step: step, text: l.text, url: l.url, extra: l.extra }, kept = !!keepStep && stepInfo(keepStep).lines.some(m => m.indexOf(l.url) >= 0);
       return "<li>" + docBtn(l.text, l.url, keep) + (l.extra ? '<span class="ex">' + esc(l.extra) + "</span>" : "") + (keepStep ? (kept ? '<span class="kept">담음</span>' : btn("담기", "keep", reg(keep), "inl")) : "") + "</li>";
     }).join("") + "</ul>";

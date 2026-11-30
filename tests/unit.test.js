@@ -50,6 +50,9 @@ eq("강의 필기 칸 제목", p3.notes.map(n => n.title), ["강의 필기 (TBS)
 eq("강의 필기가 본문에 섞이지 않음", p3.texts["개역개정"], [{ n: 1, t: "첫째 절" }]);
 eq("강의 필기 글", /<h4>1장 · 제목<\/h4>/.test(C.mdHtml(p3.notes[0].md.join("\n"))) && /<b>굵게\.<\/b>/.test(C.mdHtml(p3.notes[0].md.join("\n"))), true);
 eq("칸이 없으면 빈 목록", p.notes, []);
+const p4 = C.parseChapter(["## 이 장에 걸린 자료", "", "### 연구", "", "**강의 제목**  ", "출처 줄", "", "* **굵게.** 한 줄", "", "### 묵상", "", "(아직 없음)", ""].join("\n"));
+eq("연구 칸의 글", /<b>강의 제목<\/b>/.test(C.mdHtml(p4.secText["연구"].join("\n"))) && /<li><b>굵게\.<\/b> 한 줄<\/li>/.test(C.mdHtml(p4.secText["연구"].join("\n"))), true);
+eq("빈 칸에는 글이 없음", p4.secText["묵상"], undefined);
 eq("역본 순서", p.order, ["개역개정", "우리말성경"]);
 eq("본문 줄", p.texts["개역개정"], [{ h: "소제목" }, { n: 1, t: "첫째 절" }, { n: 2, t: "둘째 절" }]);
 eq("위험한 주소는 링크가 되지 않음", C.safeUrl("javascript:alert(1)"), "#");
