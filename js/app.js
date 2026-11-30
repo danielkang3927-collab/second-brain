@@ -606,7 +606,8 @@ function bibleChapHtml() {
 function bibleMatsHtml() {
   const b = book(U.b) || book(0), C = S.chap[chapKey(U.b, U.ch)]; if (!C || C.st !== "ok") return "";
   const mats = linksHtml(C.data, Object.keys(C.data.links), 0);
-  return '<section class="sec"><h2>이 ' + unitOf(b) + "에 걸린 자료</h2>" + (mats || '<p class="muted">아직 걸린 자료가 없습니다.</p>') + "</section>";
+  const notes = (C.data.notes || []).filter(n => n.md.join("").trim()).map(n => '<section class="sec"><h2>' + esc(n.title) + '</h2><article class="reader">' + mdHtml(n.md.join("\n"), (t, u) => docBtn(t, u)) + "</article></section>").join("");
+  return notes + '<section class="sec"><h2>이 ' + unitOf(b) + "에 걸린 자료</h2>" + (mats || '<p class="muted">아직 걸린 자료가 없습니다.</p>') + "</section>";
 }
 
 /* ---------- 화면: 독서 (습관 돕기) ----------

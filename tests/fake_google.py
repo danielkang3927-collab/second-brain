@@ -410,7 +410,7 @@ def export_md(f):
 
 
 # ---------- 시험용 자료실 ----------
-def chapter_md(title, unit, verses, links=None, heading=None):
+def chapter_md(title, unit, verses, links=None, heading=None, note=None):
     links = links or {}
     L = ["# " + title, "", "## 이 %s에 걸린 자료" % unit, ""]
     for sec in ["교회 설교 요지", "외부 설교", "예화", "원고", "내 설교", "연구", "묵상", "독서"]:
@@ -428,6 +428,8 @@ def chapter_md(title, unit, verses, links=None, heading=None):
             L += ["### " + heading, ""]
         for n in range(1, verses + 1):
             L += ["**%d** 시험용 본문 %s역 %d절입니다." % (n, tag, n), ""]
+    if note:
+        L += ["## 강의 필기 (TBS)", "", "### 시험용 강의 제목", "", "* **시험용 굵은 말.** 시험용 강의 정리 한 줄  ", "* 시험용 강의 정리 둘째 줄", ""]
     return "\n".join(L)
 
 
@@ -444,7 +446,7 @@ def seed(fake):
     fake.vault_doc("luke", "42_누가복음 19장", chapter_md("누가복음 19장", "장", 12, {
         "교회 설교 요지": [("2026-11-01 시험용 설교자, 시험용 요지 (눅 19:1-10)", d(y["id"]), "")],
         "예화": [("시험용 예화 하나_찾아오심", d(i1["id"]), "1-10절"), ("<b>굵게</b> 보이면 안 되는 제목", d(i2["id"]), "5절")],
-        "원고": [("2026-11-01 시험용 원고", d(m["id"]), "")]}, heading="시험용 소제목"))
+        "원고": [("2026-11-01 시험용 원고", d(m["id"]), "")]}, heading="시험용 소제목", note=True))
     fake.vault_doc("bible", "01_창세기 01장", chapter_md("창세기 1장", "장", 3))
     fake.vault_doc("bible", "19_시편 023편", chapter_md("시편 23편", "편", 6, heading="시험용 표제"))
     return dict(yoji=y, illust1=i1, illust2=i2, manu=m)

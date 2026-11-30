@@ -1,6 +1,6 @@
 /* 세컨브레인 — 계산과 기기 저장. 화면과 떨어져 있어 따로 시험할 수 있다. */
 "use strict";
-const BUILD = 22;
+const BUILD = 23;
 
 /* ---------- 작은 도구 ---------- */
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -44,18 +44,20 @@ function parseVerses(s) {
   }
   return set.size ? set : null;
 }
-/* 장 문서(드라이브가 마크다운으로 내어 준 글)에서 걸린 자료와 역본별 본문을 꺼낸다 */
+/* 장 문서(드라이브가 마크다운으로 내어 준 글)에서 걸린 자료와 역본별 본문을 꺼낸다.
+   그 밖의 칸(예: 「강의 필기 (TBS)」)은 notes 에 제목과 글을 그대로 담는다 */
 function parseChapter(md) {
-  const out = { links: {}, texts: {}, order: [] };
+  const out = { links: {}, texts: {}, order: [], notes: [] };
   let mode = null, sec = null, ver = null;
   for (const raw of String(md || "").split("\n")) {
-    const line = raw.replace(/\s+$/, ""); if (!line.trim()) continue;
+    const line = raw.replace(/\s+$/, ""); if (!line.trim()) { if (mode === "note") out.notes[out.notes.length - 1].md.push(""); continue; }
     if (/^##\s+/.test(line) && !/^###/.test(line)) {
       const t = unesc(line.replace(/^##\s+/, "").trim()); const m = t.match(/^본문\s*\((.+)\)$/);
       if (m) { mode = "text"; ver = m[1]; out.texts[ver] = []; out.order.push(ver); }
-      else if (t.indexOf("걸린 자료") >= 0) mode = "links"; else mode = null;
+      else if (t.indexOf("걸린 자료") >= 0) mode = "links"; else { mode = "note"; out.notes.push({ title: t, md: [] }); }
       sec = null; continue;
     }
+    if (mode === "note") { out.notes[out.notes.length - 1].md.push(raw); continue; }
     if (/^###\s+/.test(line)) {
       const t = unesc(line.replace(/^###\s+/, "").trim());
       if (mode === "links") { sec = t; out.links[sec] = out.links[sec] || []; } else if (mode === "text") out.texts[ver].push({ h: t });

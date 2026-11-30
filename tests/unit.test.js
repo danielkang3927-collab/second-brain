@@ -44,6 +44,12 @@ eq("예화 둘째 줄", p.links["예화"][1].text, "둘째 (괄호)");
 const p2 = C.parseChapter(["## 이 장에 걸린 자료", "", "### 예화", "", "[하나](https://docs.google.com/document/d/AAA/edit) · 1절  ", "[둘 (괄호)](https://docs.google.com/document/d/BBB/edit)", "", "### 연구", "", "(아직 없음)", ""].join("\n"));
 eq("글머리 없는 자료 줄", p2.links["예화"], [{ text: "하나", url: "https://docs.google.com/document/d/AAA/edit", extra: "1절" }, { text: "둘 (괄호)", url: "https://docs.google.com/document/d/BBB/edit", extra: "" }]);
 eq("글머리 없는 빈 칸", p2.links["연구"], []);
+/* 그 밖의 칸(강의 필기)은 notes 로, 본문과 자료는 그대로 */
+const p3 = C.parseChapter(["## 이 장에 걸린 자료", "", "### 연구", "", "(아직 없음)", "", "## 본문 (개역개정)", "", "**1** 첫째 절", "", "## 강의 필기 (TBS)", "", "### 1장 · 제목", "", "* **굵게.** 한 줄  ", "* 둘째 줄", "", "끝 줄 [문서](https://docs.google.com/document/d/ZZZ/edit)", ""].join("\n"));
+eq("강의 필기 칸 제목", p3.notes.map(n => n.title), ["강의 필기 (TBS)"]);
+eq("강의 필기가 본문에 섞이지 않음", p3.texts["개역개정"], [{ n: 1, t: "첫째 절" }]);
+eq("강의 필기 글", /<h4>1장 · 제목<\/h4>/.test(C.mdHtml(p3.notes[0].md.join("\n"))) && /<b>굵게\.<\/b>/.test(C.mdHtml(p3.notes[0].md.join("\n"))), true);
+eq("칸이 없으면 빈 목록", p.notes, []);
 eq("역본 순서", p.order, ["개역개정", "우리말성경"]);
 eq("본문 줄", p.texts["개역개정"], [{ h: "소제목" }, { n: 1, t: "첫째 절" }, { n: 2, t: "둘째 절" }]);
 eq("위험한 주소는 링크가 되지 않음", C.safeUrl("javascript:alert(1)"), "#");
