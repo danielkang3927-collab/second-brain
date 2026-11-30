@@ -1,6 +1,6 @@
 /* 세컨브레인 — 계산과 기기 저장. 화면과 떨어져 있어 따로 시험할 수 있다. */
 "use strict";
-const BUILD = 21;
+const BUILD = 22;
 
 /* ---------- 작은 도구 ---------- */
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -62,7 +62,7 @@ function parseChapter(md) {
       continue;
     }
     if (mode === "links" && sec) {
-      const m = line.match(/^\s*[-*]\s+\[(.+)\]\((https?:\/\/[^\s)]+)\)(?:\s*·\s*(.*))?$/);
+      const m = line.match(/^\s*(?:[-*]\s+)?\[(.+)\]\((https?:\/\/[^\s)]+)\)(?:\s*·\s*(.*))?$/);
       if (m) out.links[sec].push({ text: unesc(m[1]), url: unesc(m[2]), extra: m[3] ? unesc(m[3]) : "" });
       continue;
     }

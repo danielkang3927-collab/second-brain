@@ -40,6 +40,10 @@ eq("자료 칸", Object.keys(p.links), ["교회 설교 요지", "예화"]);
 eq("빈 칸", p.links["교회 설교 요지"], []);
 eq("예화 첫 줄", p.links["예화"][0], { text: "시험용_하나", url: "https://docs.google.com/document/d/AAA_bbb-1/edit", extra: "1, 5절" });
 eq("예화 둘째 줄", p.links["예화"][1].text, "둘째 (괄호)");
+/* 글머리 기호 없이 한 줄씩 적힌 자료 줄(2026-11-27 뒤의 장 문서 모양)도 읽는다 */
+const p2 = C.parseChapter(["## 이 장에 걸린 자료", "", "### 예화", "", "[하나](https://docs.google.com/document/d/AAA/edit) · 1절  ", "[둘 (괄호)](https://docs.google.com/document/d/BBB/edit)", "", "### 연구", "", "(아직 없음)", ""].join("\n"));
+eq("글머리 없는 자료 줄", p2.links["예화"], [{ text: "하나", url: "https://docs.google.com/document/d/AAA/edit", extra: "1절" }, { text: "둘 (괄호)", url: "https://docs.google.com/document/d/BBB/edit", extra: "" }]);
+eq("글머리 없는 빈 칸", p2.links["연구"], []);
 eq("역본 순서", p.order, ["개역개정", "우리말성경"]);
 eq("본문 줄", p.texts["개역개정"], [{ h: "소제목" }, { n: 1, t: "첫째 절" }, { n: 2, t: "둘째 절" }]);
 eq("위험한 주소는 링크가 되지 않음", C.safeUrl("javascript:alert(1)"), "#");
