@@ -534,7 +534,16 @@ function prepOpenView() {
     h += '<li class="step' + (open ? " open" : "") + (n ? " has" : "") + '" id="step' + s.no + '"><button type="button" class="sh" data-act="step" data-arg="' + s.no + '" aria-expanded="' + open + '"><span class="node">' + s.no + '</span><span class="st">' + esc(s.title) + "</span>" +
       (n ? '<span class="cnt">' + (s.write ? "쓴 글 있음" : "메모 " + n) + "</span>" : "") + "</button>" + (open ? '<div class="sb">' + stepBody(s) + "</div>" : "") + "</li>";
   }
-  return h + '</ol>' + (Z[0] === "S" ? '<section class="sec" id="visitAsk"><h2>심방 묵상 부탁 말</h2><p class="muted">가정 상황과 전하려는 말을 적으면, 묵상 포인트 다섯 가지와 배경, 적용 제안을 Claude에게 묻는 부탁 말을 만듭니다. 가정 상황은 이 기기에만 잠시 남고 드라이브에 저장하지 않습니다.</p><label class="fld">가정 상황<textarea id="vsA" rows="2" data-draft="vs.a.' + esc(P.id) + '">' + esc(draft("vs.a." + P.id)) + '</textarea></label><label class="fld">응답·연결 본문<input id="vsB" data-draft="vs.b.' + esc(P.id) + '" value="' + esc(draft("vs.b." + P.id)) + '"></label><label class="fld">전하려는 메시지<textarea id="vsC" rows="2" data-draft="vs.c.' + esc(P.id) + '">' + esc(draft("vs.c." + P.id)) + '</textarea></label>' + btn("부탁 말 복사", "visitCopy", null, "pri") + '<p class="muted">가정 상황은 제미나이로 보내지 않습니다. 복사해 Claude 채팅에 붙여 넣으십시오.</p>' + (S.copy ? '<textarea class="copy" rows="6" readonly>' + esc(S.copy) + "</textarea>" : "") + "</section>" : "") + '<p class="foot">' + (aiOn() ? btn("메모를 제미나이로 풀어 쓰기", "proseRun", null, "pri") : '<span class="muted">설정의 AI 연결에 열쇠를 넣으면 메모를 글로 풀어 씁니다.</span>') + "</p>" + aiBox("prose") + '<p class="foot">' + btn("준비한 것 한눈에 읽기", "read", reg({ id: P.id, title: P.label + " 준비" })) + "</p>";
+  return h + '</ol>' + checkHtml(P, Z) + (Z[0] === "S" ? '<section class="sec" id="visitAsk"><h2>심방 묵상 부탁 말</h2><p class="muted">가정 상황과 전하려는 말을 적으면, 묵상 포인트 다섯 가지와 배경, 적용 제안을 Claude에게 묻는 부탁 말을 만듭니다. 가정 상황은 이 기기에만 잠시 남고 드라이브에 저장하지 않습니다.</p><label class="fld">가정 상황<textarea id="vsA" rows="2" data-draft="vs.a.' + esc(P.id) + '">' + esc(draft("vs.a." + P.id)) + '</textarea></label><label class="fld">응답·연결 본문<input id="vsB" data-draft="vs.b.' + esc(P.id) + '" value="' + esc(draft("vs.b." + P.id)) + '"></label><label class="fld">전하려는 메시지<textarea id="vsC" rows="2" data-draft="vs.c.' + esc(P.id) + '">' + esc(draft("vs.c." + P.id)) + '</textarea></label>' + btn("부탁 말 복사", "visitCopy", null, "pri") + '<p class="muted">가정 상황은 제미나이로 보내지 않습니다. 복사해 Claude 채팅에 붙여 넣으십시오.</p>' + (S.copy ? '<textarea class="copy" rows="6" readonly>' + esc(S.copy) + "</textarea>" : "") + "</section>" : "") + '<p class="foot">' + (aiOn() ? btn("메모를 제미나이로 풀어 쓰기", "proseRun", null, "pri") : '<span class="muted">설정의 AI 연결에 열쇠를 넣으면 메모를 글로 풀어 씁니다.</span>') + "</p>" + aiBox("prose") + '<p class="foot">' + btn("준비한 것 한눈에 읽기", "read", reg({ id: P.id, title: P.label + " 준비" })) + "</p>";
+}
+/* 원고 점검 다섯 질문(D.CHECKS). 확인 표시는 이 기기에만 둔다(LS qchk, 준비마다). 단계로 가기는 지금 크기에 있는 단계만 보인다. */
+function checkMarks(id) { const all = LS.get("qchk", {}) || {}; return Array.isArray(all[id]) ? all[id] : []; }
+function checkHtml(P, Z) {
+  const m = checkMarks(P.id), n = D.CHECKS.filter((c, i) => m[i]).length;
+  return '<section class="sec" id="qChk"><h2>원고 점검 다섯 질문</h2><p class="muted">원고를 마친 뒤 하나씩 확인합니다. 설교자 13명을 비교해 얻은 질문입니다. 표시는 이 기기에만 남습니다.</p><p class="legend"><span id="qChkN">' + n + " / " + D.CHECKS.length + ' 확인</span></p><ol class="qck">' +
+    D.CHECKS.map((c, i) => '<li' + (m[i] ? ' class="done"' : "") + '><label class="qq"><input type="checkbox" data-chg="checkSet" data-no="' + i + '"' + (m[i] ? " checked" : "") + '><span><b>' + (i + 1) + ". " + esc(c.head) + " — " + esc(c.who) + "처럼</b>" + esc(c.q) + '</span></label><details class="pts"><summary>어떻게 보나</summary><ul>' + c.how.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>" +
+      (Z[2].indexOf(c.step) >= 0 ? '<p class="srcdocs">' + btn(c.step + ". " + esc(D.STEPS[c.step - 1].title) + " 단계로 가기", "step", c.step, "inl") + "</p>" : "") + "</details></li>").join("") +
+    '</ol><p class="muted">' + esc(D.CHECK_TRAP) + "</p></section>";
 }
 function chapPartHtml(s) {
   const P = S.prep, bi = P.info.bookIndex, ch = P.info.ch, C = S.chap[chapKey(bi, ch)], secs = s.kinds.filter(k => k !== "text" && k !== "logos" && k !== "orig" && k !== "bri");
@@ -854,6 +863,14 @@ const ACT = {
     draftSet("f.v", ""); draftSet("f.d", ""); recordAct("prep", label + ", 준비 시작");
     S.preps = (S.preps || []); S.preps.unshift({ id: made.id, name: title, info: parsePrepTitle(title), label: label });
     keepSize(made.id); U.step = 1; return openPrep(made.id);
+  },
+  checkSet(v, el) {
+    if (!S.prep || !el) return; const i = +el.dataset.no; if (!(i >= 0 && i < D.CHECKS.length)) return;
+    const all = LS.get("qchk", {}) || {}, a = checkMarks(S.prep.id).slice(0, D.CHECKS.length); while (a.length < D.CHECKS.length) a.push(0);
+    a[i] = el.checked ? 1 : 0; all[S.prep.id] = a;
+    if (!LS.set("qchk", all)) flash("이 기기에 확인 표시를 남기지 못했습니다.", "bad");
+    const li = el.closest("li"); if (li) li.classList.toggle("done", el.checked);
+    const c = $("qChkN"); if (c) c.textContent = a.filter(Boolean).length + " / " + D.CHECKS.length + " 확인";
   },
   sizeSet(v) { if (!S.prep) return; const m = LS.get("prepSize", {}) || {}; m[S.prep.id] = SIZES.some(z => z[0] === v) ? v : "L"; LS.set("prepSize", m); if (sizeOf(S.prep.id)[2].indexOf(U.step) < 0) U.step = 0; saveUi(); keepY(render); },
   step(no) { U.step = U.step === +no ? 0 : +no; saveUi(); S.copy = ""; S.edit = null; S.del = null; S.word = null; S.clash = null; render(); scrollStep(); enter(); },
