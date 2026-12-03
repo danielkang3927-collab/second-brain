@@ -30,7 +30,7 @@ class Fake:
         self.fail_next = None        # ("경로 조각", status, body) 한 번만 실패
         self.my_name = "세컨브레인_내 기록"  # 앱이 만드는 폴더 이름(js/data.js 의 MY_FOLDER)
         self.trash_log = []          # (문서 이름, 휴지통에 넣었나)
-        for key in [k for k in folders if k in ("root", "bible", "old", "guide", "packs", "yoji", "illust", "read", "manu", "mine", "memo", "method")]:
+        for key in [k for k in folders if k in ("root", "bible", "old", "guide", "packs", "yoji", "illust", "read", "manu", "mine", "memo", "method", "study")]:
             self._put(folders[key], key, FOLDER, [folders["root"]] if key != "root" else [], vault=True)
 
     # ---------- 파일 넣기 ----------
@@ -217,6 +217,8 @@ class Fake:
         out = [f for f in self.files.values() if self.visible(f) and eval(expr, {"A": atoms, "f": f})]
         if "modifiedTime desc" in order:
             out.sort(key=lambda f: f["modifiedTime"], reverse=True)
+        elif order == "name":
+            out.sort(key=lambda f: f["name"])
         return [self.pub(f) for f in out[:size]]
 
     # ---------- 구글 문서 ----------
@@ -464,6 +466,8 @@ def seed(fake):
         "교회 설교 요지": [("2026-11-01 시험용 설교자, 시험용 요지 (눅 19:1-10)", d(y["id"]), "")],
         "예화": [("시험용 예화 하나_찾아오심", d(i1["id"]), "1-10절"), ("<b>굵게</b> 보이면 안 되는 제목", d(i2["id"]), "5절")],
         "원고": [("2026-11-01 시험용 원고", d(m["id"]), "")]}, heading="시험용 소제목", note=True))
+    fake.vault_doc("study", "설교자_시험용 갑", "# 설교자 연구: 시험용 갑\n\n## 성경을 보는 관\n\n시험용 설교자 분석 문장.\n\n## 배울 점\n\n- 시험용 배울 점\n")
+    fake.vault_doc("study", "설교자 비교", "# 설교자 비교\n\n## 공통점\n\n시험용 비교 문장.\n")
     fake.vault_doc("bible", "01_창세기 01장", chapter_md("창세기 1장", "장", 3))
     fake.vault_doc("bible", "19_시편 023편", chapter_md("시편 23편", "편", 6, heading="시험용 표제"))
     return dict(yoji=y, illust1=i1, illust2=i2, manu=m)

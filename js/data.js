@@ -7,9 +7,10 @@ const D = {
     root: "1eV3HGB5ZCaZhe4VZv9cO0UM7_BNYH2Cy", bible: "1101YrZ08fOUrlB_SW2Zvb_oZcH4uxQ94", old: "1lRn2BjeMYMmg-55cO7z2Ihn5X6Tf0AJS",
     guide: "1yHC3vl3oFRhjFA_e6xhSiC4HkFv3bm9E", packs: "10PdVu24A93BYV-wCaqVVTwXaaNZNg09e",
     yoji: "1pNoakQc-jxuOfbVs07_kVKrG0-M2PKRk", illust: "1i1ZgkNiWTRrlhKi-NXKN_kB-jn818IWr", read: "1phS58yDrKPGtQbJqIWMq8HnhV78NfK0T",
-    manu: "1BdL-FuxxpNQHdLNdNgxOJu4OCIHNdMR5", mine: "1qUiQqpFL4m-79F4ipzMccjEp3AE1I2G_", memo: "1V8WQCJ_FKgYhshIrm1xsv-ZT3ShhI5MA", method: "1dxqkxaTr_7kDN4kx2o2eDJRaLJb1blQt"
+    manu: "1BdL-FuxxpNQHdLNdNgxOJu4OCIHNdMR5", mine: "1qUiQqpFL4m-79F4ipzMccjEp3AE1I2G_", memo: "1V8WQCJ_FKgYhshIrm1xsv-ZT3ShhI5MA", method: "1dxqkxaTr_7kDN4kx2o2eDJRaLJb1blQt",
+    study: "1KQjzkmxJooyC5X3SCZVkVqtxWKr_yTni"
   },
-  FOLDER_LABEL: { yoji: "설교 요지", illust: "예화", read: "독서", manu: "원고", mine: "내 설교" },
+  FOLDER_LABEL: { yoji: "설교 요지", illust: "예화", read: "독서", manu: "원고", mine: "내 설교", study: "설교자 연구" },
   /* 앱이 쓰는 글(준비 문서, 묵상, 독서, 활동 기록)을 두는 폴더 이름. 앱이 드라이브 맨 위에 만든다. */
   MY_FOLDER: "세컨브레인_내 기록",
   ACT_FILE: "활동 기록.json",
@@ -73,6 +74,7 @@ const D = {
   KINDS: [["prep", "설교 준비", "준"], ["read", "성경 읽기", "성"], ["qt", "묵상", "묵"], ["book", "독서", "독"]],
   /* 바뀐 내용. 새 판을 올릴 때 맨 위에 한 줄 넣는다. */
   CHANGELOG: [
+    { v: 27, d: "2026-12-04", t: ["찾기 탭에 「설교자 연구」가 생겼습니다. 설교자별 종합 문서(성경 보는 눈, 설교 철학, 배울 점과 경계할 점)와 설교자 비교 문서를 앱 안에서 펼쳐 읽습니다.", "찾기로 낱말을 찾을 때도 설교자 연구 문서를 함께 찾습니다."] },
     { v: 26, d: "2026-12-03", t: ["설교 준비의 「이어서 하기」에서 준비마다 「휴지통」 단추가 생겼습니다. 두 번 누르면 그 준비 문서를 구글 드라이브 휴지통으로 보냅니다. 바로 뜨는 「되살리기」로 되돌릴 수 있고, 30일 안에는 드라이브 휴지통에서도 되살릴 수 있습니다."] },
     { v: 25, d: "2026-12-01", t: ["권별 화면에 「TBS 강의 필기 서가」가 생겼습니다. 강의 필기를 끝낸 책은 그 책의 강의 필기 모음(정리, 예화, 슬라이드, 원본 필기)으로 바로 갑니다.", "서가를 펼치면 66권 가운데 어느 책을 끝냈는지 보입니다. 지금은 마가복음, 요한복음, 요한일·이·삼서입니다."] },
     { v: 24, d: "2026-11-30", t: ["강의 필기 자리를 장 문서의 「연구」 칸으로 옮겼습니다. 성경 화면의 「이 장에 걸린 자료 → 연구」에서 그 장의 강의 정리가 바로 보입니다."] },

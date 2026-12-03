@@ -14,7 +14,7 @@ const WD = ["주일", "월요일", "화요일", "수요일", "목요일", "금�
 const U = Object.assign({ tab: "prep", prepId: "", step: 1, b: 0, ch: 1, ver: "a", whole: false }, LS.get("ui", null) || {});
 const S = {
   act: actNorm(LS.get("act", null)), preps: null, prepsSt: "", prepsErr: "", prep: null, prepSt: "", prepErr: "",
-  chap: {}, bri: {}, orig: {}, lex: {}, idx: {}, morph: null, word: null, more: {}, goto: null, hit: null, find: null, flash: null, reader: null, edit: null, clash: null, del: null, note: "", notes: null, freq: null, rec: null,
+  chap: {}, bri: {}, orig: {}, lex: {}, idx: {}, morph: null, word: null, more: {}, goto: null, hit: null, find: null, study: null, flash: null, reader: null, edit: null, clash: null, del: null, note: "", notes: null, freq: null, rec: null,
   sync: { st: "", at: LS.get("syncAt", 0), err: "" }, upd: { want: 0 }, check: null, checking: false, gate: "", gateMode: "", copy: ""
 };
 const R = [];
@@ -138,7 +138,7 @@ async function afterSignIn(fresh) {
   }
   paintTop(); syncSoon(300); enter();
 }
-function forgetAccount() { MY.id = ""; LS.del("myFolder"); LS.del("chIds"); LS.del("vaultOk"); S.preps = null; S.prepsSt = ""; S.prep = null; S.prepSt = ""; S.chap = {}; S.find = null; S.reader = null; U.prepId = ""; saveUi(); }
+function forgetAccount() { MY.id = ""; LS.del("myFolder"); LS.del("chIds"); LS.del("vaultOk"); S.preps = null; S.prepsSt = ""; S.prep = null; S.prepSt = ""; S.chap = {}; S.find = null; S.study = null; S.reader = null; U.prepId = ""; saveUi(); }
 
 /* ---------- 활동 기록 ---------- */
 let syncT = 0;
@@ -684,12 +684,22 @@ function bookView() {
 }
 
 /* ---------- 화면: 찾기 ---------- */
-const GROUPS = ["예화", "설교 요지", "내 설교", "원고", "독서", "성경", "방법론", "메모", "내 기록"];
-function groupOf(f) { const p = (f.parents || [])[0], F = D.FOLDERS; return p === F.bible || (BKF && Object.keys(BKF).some(k => BKF[k] === p)) ? "성경" : p === F.yoji ? "설교 요지" : p === F.illust ? "예화" : p === F.mine ? "내 설교" : p === F.manu ? "원고" : p === F.read ? "독서" : p === F.method ? "방법론" : p === F.memo ? "메모" : "내 기록"; }
+const GROUPS = ["예화", "설교 요지", "설교자 연구", "내 설교", "원고", "독서", "성경", "방법론", "메모", "내 기록"];
+function groupOf(f) { const p = (f.parents || [])[0], F = D.FOLDERS; return p === F.bible || (BKF && Object.keys(BKF).some(k => BKF[k] === p)) ? "성경" : p === F.yoji ? "설교 요지" : p === F.study ? "설교자 연구" : p === F.illust ? "예화" : p === F.mine ? "내 설교" : p === F.manu ? "원고" : p === F.read ? "독서" : p === F.method ? "방법론" : p === F.memo ? "메모" : "내 기록"; }
+/* 설교자 연구(24_설교자연구 폴더): 설교자별 종합 문서와 비교 문서. 누르면 목록을 읽고, 제목을 누르면 앱 안에서 펼친다 */
+function studyHtml() {
+  const T = S.study, open = T && T.st !== "off";
+  let h = '<section class="sec" id="studyPart"><h2>설교자 연구' + (T && T.st === "ok" ? " " + T.files.length : "") + "</h2>";
+  if (!open) return h + '<p class="muted">설교자마다 성경 보는 눈, 설교 철학, 배울 점과 경계할 점을 정리한 문서입니다.</p>' + btn("설교자 연구 펼치기", "studyLoad", null, "wide") + "</section>";
+  if (T.st === "ing") return h + '<p class="muted">불러오는 중입니다.</p></section>';
+  if (T.st === "err") return h + '<p class="muted">' + esc(T.err) + "</p>" + btn("다시 불러오기", "studyLoad", null, "inl") + "</section>";
+  if (!T.files.length) return h + '<p class="muted">아직 정리한 설교자가 없습니다. Claude의 설교자 연구 프로젝트에서 설교자 이름을 말하면 여기에 쌓입니다.</p>' + btn("접기", "studyClose", null, "inl") + "</section>";
+  return h + '<ul class="links">' + T.files.map(f => "<li>" + docBtn(f.name, docUrl(f.id), null) + "</li>").join("") + "</ul>" + btn("접기", "studyClose", null, "inl") + "</section>";
+}
 function findView() {
   const F = S.find;
   let h = '<section class="sec"><div class="findrow"><input id="q" type="search" enterkeyhint="search" autocomplete="off" aria-label="찾을 말" placeholder="낱말이나 문장" data-draft="q" data-enter="find" value="' + esc(draft("q")) + '">' + btn("찾기", "find", null, "pri") + "</div>" +
-    '<p class="muted">낱말이나 문장을 적거나, 자판의 마이크로 말해도 됩니다. 설교 요지, 예화, 원고, 내 설교, 독서, 성경 본문, 내 기록에서 찾습니다.</p></section>';
+    '<p class="muted">낱말이나 문장을 적거나, 자판의 마이크로 말해도 됩니다. 설교 요지, 예화, 설교자 연구, 원고, 내 설교, 독서, 성경 본문, 내 기록에서 찾습니다.</p></section>' + studyHtml();
   if (S.prep) h += '<section class="sec"><h2>Claude에게 맞는 예화 묻기</h2><p class="muted">지금 준비(' + esc(S.prep.label) + ')에 적은 글을 붙여, 예화 창고에서 맞는 예화를 순서대로 골라 달라는 부탁 말을 만듭니다. 복사해서 Claude 채팅에 붙이면 됩니다.</p>' + btn("부탁 말 복사", "askCopy", null, "wide") + "</section>";
   if (!F) return h;
   if (F.st === "ing") return h + '<section class="sec"><p class="muted">찾는 중입니다.</p></section>';
@@ -1039,7 +1049,7 @@ const ACT = {
     if (S.find && S.find.st === "ing") return;
     S.find = { st: "ing", q: q }; render();
     try {
-      const F = D.FOLDERS, ps = ["bible", "yoji", "illust", "mine", "manu", "read", "method", "memo"].map(k => "'" + F[k] + "' in parents"), my = LS.get("myFolder", ""); if (my) ps.push("'" + q1(my) + "' in parents");
+      const F = D.FOLDERS, ps = ["bible", "yoji", "illust", "mine", "manu", "read", "method", "memo", "study"].map(k => "'" + F[k] + "' in parents"), my = LS.get("myFolder", ""); if (my) ps.push("'" + q1(my) + "' in parents");
       const bf = await bookFolders(); Object.keys(bf).forEach(k => ps.push("'" + q1(bf[k]) + "' in parents"));
       /* 문장 그대로 찾고, 낱말로도 나눠 찾아 많이 겹치는 자료부터 놓는다 */
       const where = " and (" + ps.join(" or ") + ")", kws = keywordsOf(q, 6).filter(k => k !== q), one = (t, n) => gList("fullText contains '" + q1(t) + "'" + where, { size: n });
@@ -1049,6 +1059,14 @@ const ACT = {
     } catch (e) { S.find = { st: "err", q: q, err: explain(e) }; if (e.code === "login" || e.code === "scope") fail(e); }
     if (!S.reader) render();
   },
+  async studyLoad() {
+    if (S.study && S.study.st === "ing") return;
+    S.study = { st: "ing", files: [] }; if (!S.reader && U.tab === "find") keepY(render);
+    try { S.study = { st: "ok", files: await gList("'" + D.FOLDERS.study + "' in parents and mimeType = '" + DOC_MIME + "'", { size: 100, order: "name" }) }; }
+    catch (e) { S.study = { st: "err", files: [], err: explain(e) }; if (e.code === "login" || e.code === "scope") fail(e); }
+    if (!S.reader && U.tab === "find") keepY(render);
+  },
+  studyClose() { S.study = { st: "off", files: [] }; keepY(render); },
   syncNow() { return syncNow(); },
   async check() { if (S.checking) return; S.checking = true; try { await runCheck(); } finally { S.checking = false; } },
   updCheck() { return updCheck(true); },
