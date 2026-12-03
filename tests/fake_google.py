@@ -28,6 +28,8 @@ class Fake:
         self.no_markdown = False     # 마크다운으로 문서 만들기를 받지 않는 척
         self.auth_log, self.calls, self.violations = [], [], []
         self.fail_next = None        # ("경로 조각", status, body) 한 번만 실패
+        self.my_name = "세컨브레인_내 기록"  # 앱이 만드는 폴더 이름(js/data.js 의 MY_FOLDER)
+        self.trash_log = []          # (문서 이름, 휴지통에 넣었나)
         for key in [k for k in folders if k in ("root", "bible", "old", "guide", "packs", "yoji", "illust", "read", "manu", "mine", "memo", "method")]:
             self._put(folders[key], key, FOLDER, [folders["root"]] if key != "root" else [], vault=True)
 
@@ -136,6 +138,19 @@ class Fake:
             f["modifiedTime"] = self._now()
             return self._json(route, {"id": f["id"]})
         m = re.match(r"^/drive/v3/files/([^/]+)(/export)?$", path)
+        if m and req.method == "PATCH" and not m.group(2):
+            f = self.files.get(m.group(1))
+            body = json.loads(req.post_data or "{}")
+            mine = [x["id"] for x in self.files.values() if x["name"] == self.my_name and x["mimeType"] == FOLDER and x["app"]]
+            if not f or not self.visible(f):
+                return self._err(route, 404, "File not found: " + m.group(1), "notFound")
+            # 앱이 허락받은 메타 변경은 「내 기록」 폴더의 준비_ 문서를 휴지통에 넣고 빼는 것 하나뿐
+            if set(body) != {"trashed"} or not f["app"] or f["mimeType"] != DOC or not f["name"].startswith("준비_") or not any(x in f["parents"] for x in mine):
+                self.violations.append("PATCH %s %s" % (f["name"], sorted(body)))
+                return self._err(route, 403, "The user has not granted the app write access to the file.", "appNotAuthorizedToFile")
+            f["trashed"] = bool(body["trashed"])
+            self.trash_log.append((f["name"], f["trashed"]))
+            return self._json(route, {"id": f["id"], "trashed": f["trashed"]})
         if m:
             f = self.files.get(m.group(1))
             if req.method != "GET":
@@ -196,7 +211,7 @@ class Fake:
         expr = re.sub(r"name = " + S, lambda m: atom(lambda f, v=un(m.group(1)): f["name"] == v), expr)
         expr = re.sub(r"mimeType = " + S, lambda m: atom(lambda f, v=un(m.group(1)): f["mimeType"] == v), expr)
         expr = re.sub(r"fullText contains " + S, lambda m: atom(lambda f, v=un(m.group(1)): v in f["name"] or v in (f.get("md") or (export_md(f) if "units" in f else ""))), expr)
-        expr = re.sub(r"trashed = false", lambda m: atom(lambda f: True), expr)
+        expr = re.sub(r"trashed = false", lambda m: atom(lambda f: not f.get("trashed")), expr)
         if re.search(r"[^A\[\]\d\(\)f\sandor]", expr):
             raise ValueError("가짜 드라이브가 모르는 검색식: " + q)
         out = [f for f in self.files.values() if self.visible(f) and eval(expr, {"A": atoms, "f": f})]

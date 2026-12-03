@@ -156,6 +156,17 @@ async function inMy(fn, make) {
 }
 const listMy = size => inMy(fid => gList("'" + fid + "' in parents and mimeType = '" + DOC_MIME + "'", { size: size || 100, order: "modifiedTime desc" }), false);
 const findInMy = name => inMy(fid => gList("'" + fid + "' in parents and name = '" + q1(name) + "'", { size: 3, order: "modifiedTime desc" }), false).then(fs => (fs && fs[0]) || null);
+/* 준비 문서를 드라이브 휴지통으로 보내거나(on=true) 되살린다(on=false).
+   「내 기록」 폴더 안의 「준비_」 문서만 한다. 영구 삭제는 하지 않는다(휴지통에서 30일 동안 되살릴 수 있다). */
+async function prepTrash(id, on) {
+  const r0 = await gfetch(G.DRIVE + "/files/" + enc(id) + "?fields=" + enc("id,name,parents"));
+  const m = await r0.json(), ps = m.parents || [];
+  let fid = await myFolder(false, false);
+  if (fid && ps.indexOf(fid) < 0) fid = await myFolder(false, true);
+  if (!fid || ps.indexOf(fid) < 0 || !/^준비_/.test(m.name || "")) throw new GErr("bad", "준비 문서가 아니어서 휴지통으로 보내지 않았습니다.");
+  const r = await gfetch(G.DRIVE + "/files/" + enc(id) + "?fields=" + enc("id,trashed"), { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ trashed: !!on }) });
+  return await r.json();
+}
 /* 마크다운 글로 구글 문서를 만든다. 구글이 마크다운을 받지 않으면 보통 글로 한 번 더 */
 function createInMy(name, markdown) {
   return inMy(async fid => {

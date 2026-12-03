@@ -494,8 +494,9 @@ function prepsHtml() {
   if (S.prepsSt === "err") return '<p class="muted">' + esc(S.prepsErr) + "</p>" + btn("다시 불러오기", "prepsReload");
   if (!S.preps) return '<p class="muted">불러오는 중입니다.</p>';
   if (!S.preps.length) return '<p class="muted">아직 시작한 준비가 없습니다. 위에서 본문을 고르고 시작하면 여기에 쌓입니다.</p>';
-  return '<ul class="items">' + S.preps.slice(0, 12).map(p => '<li><button type="button" class="item" data-act="prepOpen" data-arg="' + esc(p.id) + '"><b>' + esc(p.label) + "</b><span>" + esc(kdate(p.info.date)) + " 설교</span></button></li>").join("") + "</ul>";
+  return '<ul class="items">' + S.preps.slice(0, 12).map(p => { const sure = S.del === "p" + p.id; return '<li class="prepRow"><button type="button" class="item" data-act="prepOpen" data-arg="' + esc(p.id) + '"><b>' + esc(p.label) + "</b><span>" + esc(kdate(p.info.date)) + ' 설교</span></button><button type="button" class="rm' + (sure ? " sure" : "") + '" data-act="prepTrash" data-arg="' + esc(p.id) + '" aria-label="' + esc(p.label) + ' 준비를 휴지통으로">' + (sure ? "정말 휴지통으로" : "휴지통") + "</button></li>"; }).join("") + "</ul>";
 }
+function paintPreps() { const el = $("prepsPart"); if (el && !S.reader) el.innerHTML = prepsHtml(); }
 async function loadPreps(force) {
   if (S.prepsSt === "ing" || (S.preps && !force)) return;
   S.prepsSt = "ing";
@@ -809,6 +810,28 @@ const ACT = {
   prepsReload() { S.preps = null; S.prepsSt = ""; render(); return loadPreps(true); },
   prepList() { U.prepId = ""; saveUi(); S.prep = null; S.prepSt = ""; S.copy = ""; S.reader = null; S.edit = null; S.word = null; render(); window.scrollTo(0, 0); S.preps = null; loadPreps(true); },
   prepOpen(id) { U.step = 1; return openPrep(id); },
+  async prepTrash(id) {
+    const p = (S.preps || []).find(x => x.id === id); if (!p || S.trashing) return;
+    if (S.del !== "p" + id) { S.del = "p" + id; paintPreps(); flash("「" + p.label + "」 준비를 드라이브 휴지통으로 보내려면 「정말 휴지통으로」를 눌러 주십시오."); return; }
+    S.del = null; S.trashing = true;
+    try { await prepTrash(id, true); }
+    catch (e) {
+      S.trashing = false; paintPreps();
+      if (e.code === "login" || e.code === "scope") return fail(e);
+      flash(e.code === "forbidden" ? "이 준비 문서는 앱에서 휴지통으로 보낼 수 없습니다. 구글 드라이브에서 직접 지워 주십시오." : explain(e), "bad"); return;
+    }
+    S.trashing = false;
+    S.preps = (S.preps || []).filter(x => x.id !== id);
+    if (U.prepId === id) { U.prepId = ""; saveUi(); S.prep = null; S.prepSt = ""; }
+    paintPreps();
+    flash("「" + p.label + "」 준비를 드라이브 휴지통으로 보냈습니다. 30일 안에는 되살릴 수 있습니다.", "ok", ["되살리기", "prepBack", id], true);
+  },
+  async prepBack(id) {
+    if (S.trashing) return; S.trashing = true;
+    try { await prepTrash(id, false); }
+    catch (e) { S.trashing = false; if (e.code === "login" || e.code === "scope") return fail(e); flash(explain(e), "bad"); return; }
+    S.trashing = false; flash("되살렸습니다. 이어서 하기에 다시 보입니다."); return loadPreps(true);
+  },
   async prepStart() {
     const b = book(U.b) || book(0), ch = U.ch, vRaw = val("fV"), date = val("fD") || nextSunday(), size = val("fS") || "L";
     const keepSize = id => { const m = LS.get("prepSize", {}) || {}; m[id] = size; LS.set("prepSize", m); };
